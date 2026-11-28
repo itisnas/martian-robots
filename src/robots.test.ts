@@ -38,3 +38,16 @@ test("each robot gets its own output line, in input order", () => {
 test("sample robot 2 falls off the top edge and is reported LOST at its last grid point", () => {
   expect(run("5 3\n3 2 N\nFRRFLLFFRRFLL\n")).toBe("3 3 N LOST\n");
 });
+
+test("full sample: robot 3 is saved by robot 2's scent", () => {
+  const input = "5 3\n1 1 E\nRFRFRFRF\n3 2 N\nFRRFLLFFRRFLL\n0 3 W\nLLFFFLFLFL\n";
+  expect(run(input)).toBe("1 1 E\n3 3 N LOST\n2 3 S\n");
+});
+
+test("scent covers the whole point: a corner lost going north also blocks going east", () => {
+  expect(run("5 3\n5 3 N\nF\n5 3 E\nF\n")).toBe("5 3 N LOST\n5 3 E\n");
+});
+
+test("a single-point grid: once scented, every move off it is ignored", () => {
+  expect(run("0 0\n0 0 N\nF\n0 0 W\nFLF\n")).toBe("0 0 N LOST\n0 0 S\n");
+});

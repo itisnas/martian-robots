@@ -5,6 +5,7 @@ type Grid = { maxX: number; maxY: number }; // the lower-left corner is always 0
 export function run(input: string): string {
   const [gridLine, ...robotLines] = input.split("\n");
   const grid = parseGrid(gridLine);
+  const scents = new Set<string>(); // shared by all robots, so one robot's loss protects the next
   let output = "";
 
   // Each robot takes two lines: its position, then its instructions.
@@ -17,6 +18,7 @@ export function run(input: string): string {
       robot: parseRobot(positionLine),
       instructions: instructionLine,
       grid,
+      scents,
     });
 
     const lostMarker = lost ? " LOST" : "";
@@ -37,14 +39,23 @@ function parseRobot(line: string): Robot {
 }
 
 type Outcome = { robot: Robot; lost: boolean };
-type DriveProps = { robot: Robot; instructions: string; grid: Grid };
+type DriveProps = { robot: Robot; instructions: string; grid: Grid; scents: Set<string> };
 
-// A robot that would leave the grid is lost and stops where it was (D11).
-function drive({ robot, instructions, grid }: DriveProps): Outcome {
+// A robot that would leave the grid is lost and stops where it was (D11),
+// unless an earlier robot was lost from the same point: then the move is ignored (D9, D10).
+function drive({ robot, instructions, grid, scents }: DriveProps): Outcome {
   for (const letter of instructions) {
     const next = commands[letter](robot);
-    if (isOffGrid(next, grid)) return { robot, lost: true };
-    robot = next;
+    if (!isOffGrid(next, grid)) {
+      robot = next;
+      continue;
+    }
+
+    const point = `${robot.x} ${robot.y}`;
+    if (scents.has(point)) continue;
+
+    scents.add(point);
+    return { robot, lost: true };
   }
 
   return { robot, lost: false };
