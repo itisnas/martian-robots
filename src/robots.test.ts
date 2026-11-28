@@ -10,3 +10,15 @@ test("cli exits 0 for a grid with no robots", () => {
 test("robot with no instructions reports its starting position", () => {
   expect(run("5 3\n1 1 E\n\n")).toBe("1 1 E\n");
 });
+
+test("L turns the robot left on the spot", () => {
+  expect(run("5 3\n1 1 E\nL\n")).toBe("1 1 N\n");
+});
+
+test("R turns the robot right on the spot", () => {
+  expect(run("5 3\n1 1 E\nR\n")).toBe("1 1 S\n");
+});
+
+test("four right turns bring the robot back to where it faced", () => {
+  expect(run("5 3\n1 1 E\nRRRR\n")).toBe("1 1 E\n");
+});
