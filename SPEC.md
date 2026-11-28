@@ -16,11 +16,11 @@ A position is a grid coordinate (two integers: x then y) plus an orientation: `N
 
 An instruction string is made of the letters `L`, `R` and `F`:
 
-| Letter | Command | Effect |
-|--------|---------|--------|
-| `L` | Left | Turn left 90°. Stay on the current grid point. |
-| `R` | Right | Turn right 90°. Stay on the current grid point. |
-| `F` | Forward | Move one grid point in the current direction. Keep the same orientation. |
+| Letter | Command | Effect                                                                   |
+| ------ | ------- | ------------------------------------------------------------------------ |
+| `L`    | Left    | Turn left 90°. Stay on the current grid point.                           |
+| `R`    | Right   | Turn right 90°. Stay on the current grid point.                          |
+| `F`    | Forward | Move one grid point in the current direction. Keep the same orientation. |
 
 - Instruction strings are shorter than 100 characters.
 - More command types may be added later, so the design must allow for them.

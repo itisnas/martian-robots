@@ -43,6 +43,7 @@ When `F` would leave the grid, the robot stops at its last point on the grid and
 A lost robot leaves a scent at the point it left from. Later off-grid moves from that point are ignored, in any direction (D9, D10).
 
 **Done when:**
+
 - the full sample gives the full sample output (this is the main test)
 - the corner case passes: robot A is lost going north from `(5,3)`, then robot B going east from `(5,3)` survives
 - a single-point grid `0 0` behaves correctly (D13)
