@@ -14,6 +14,7 @@ When the spec is ambiguous or a decision is missing, stop and ask the user. Reco
 
 Write code a person can read once, top to bottom, and follow without jumping around.
 
+- **Make every function explain itself.** The name says what the function does or returns, for example `readGrid`, `followInstructions` or `mars.hasScentAt(point)`. A reader should be able to understand a function from its name and body alone, without opening anything it calls.
 - **Name things after the domain.** Use the spec's words: `grid`, `robot`, `position`, `orientation`, `scent`, `instruction`, `lost`. Each name should say what the value is.
 - **Name every type.** Each object shape gets a `type` alias with a domain name, for example `type Step = { x: number; y: number }`. Signatures and declarations then refer to it by name, as in `stepFor: Record<Orientation, Step>`. Declare each type just above the function or constant that uses it, with one blank line between the types and the code. Only core domain types used throughout the file (`Robot`, `Orientation`, `Grid`) go at the top.
 - **Use a props object for three or more parameters.** A function with more than two parameters takes a single object instead, with a named type, for example `drive({ robot, instructions, grid }: DriveProps)`. Callers then name each argument at the call site.

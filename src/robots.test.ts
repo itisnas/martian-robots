@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { expect, test } from "vitest";
-import { run } from "./robots.ts";
+import { InputError, run } from "./robots.ts";
 
 test("cli exits 0 for a grid with no robots", () => {
   const result = spawnSync("node", ["src/cli.ts"], { input: "5 3\n", encoding: "utf8" });
@@ -50,4 +50,89 @@ test("scent covers the whole point: a corner lost going north also blocks going 
 
 test("a single-point grid: once scented, every move off it is ignored", () => {
   expect(run("0 0\n0 0 N\nF\n0 0 W\nFLF\n")).toBe("0 0 N LOST\n0 0 S\n");
+});
+
+function errorsFor(input: string): string[] {
+  try {
+    run(input);
+  } catch (error) {
+    if (error instanceof InputError) return error.errors;
+    throw error;
+  }
+  throw new Error("expected run to reject the input");
+}
+
+test("an unknown instruction letter is rejected with its line number", () => {
+  expect(errorsFor("5 3\n1 1 E\nLXF\n")).toEqual(['line 3: unknown instruction "X"']);
+});
+
+test("a grid coordinate over 50 is rejected", () => {
+  expect(errorsFor("51 3\n")).toEqual([
+    'line 1: coordinate "51" must be a whole number from 0 to 50',
+  ]);
+});
+
+test.each(["-1", "+1", "1.5"])("a robot coordinate %s is rejected", (coordinate) => {
+  expect(errorsFor(`5 3\n${coordinate} 1 E\nF\n`)).toEqual([
+    `line 2: coordinate "${coordinate}" must be a whole number from 0 to 50`,
+  ]);
+});
+
+test("a grid line without exactly two coordinates is rejected", () => {
+  expect(errorsFor("5\n")).toEqual(['line 1: grid must be two coordinates, like "5 3"']);
+});
+
+test("a position line without x, y and orientation is rejected", () => {
+  expect(errorsFor("5 3\n1 1\nF\n")).toEqual([
+    'line 2: position must be "x y orientation", like "1 1 E"',
+  ]);
+});
+
+test("an unknown orientation is rejected", () => {
+  expect(errorsFor("5 3\n1 1 Q\nF\n")).toEqual([
+    'line 2: orientation "Q" must be one of N, E, S, W',
+  ]);
+});
+
+test("a robot starting off the grid is rejected", () => {
+  expect(errorsFor("5 3\n6 1 E\nF\n")).toEqual(["line 2: robot starts off the grid at 6 1"]);
+});
+
+test("an instruction string of 100 characters is rejected", () => {
+  expect(errorsFor(`5 3\n1 1 E\n${"L".repeat(100)}\n`)).toEqual([
+    "line 3: instructions are 100 characters long; the limit is 99",
+  ]);
+});
+
+test("an instruction string of 99 characters is accepted", () => {
+  expect(run(`5 3\n1 1 N\n${"L".repeat(99)}\n`)).toBe("1 1 E\n");
+});
+
+test.each(["5 3\n1 1 E", "5 3\n1 1 E\n"])(
+  "a robot with no instruction line is rejected",
+  (input) => {
+    expect(errorsFor(input)).toEqual(["line 2: robot has no instruction line"]);
+  },
+);
+
+test("empty input is rejected", () => {
+  expect(errorsFor("")).toEqual(["line 1: input is empty"]);
+});
+
+test("every problem in the input is reported, not just the first", () => {
+  expect(errorsFor("51 3\n1 1 Q\nLX\n")).toEqual([
+    'line 1: coordinate "51" must be a whole number from 0 to 50',
+    'line 2: orientation "Q" must be one of N, E, S, W',
+    'line 3: unknown instruction "X"',
+  ]);
+});
+
+test("cli prints only the errors to stderr, nothing to stdout, and exits 1 on bad input", () => {
+  const result = spawnSync("node", ["src/cli.ts"], { input: "5 3\n1 1 Q\nLX\n", encoding: "utf8" });
+
+  expect(result.status).toBe(1);
+  expect(result.stdout).toBe("");
+  expect(result.stderr).toBe(
+    'line 2: orientation "Q" must be one of N, E, S, W\nline 3: unknown instruction "X"\n',
+  );
 });

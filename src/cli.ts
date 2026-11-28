@@ -1,4 +1,12 @@
 import { readFileSync } from "node:fs";
-import { run } from "./robots.ts";
+import { InputError, run } from "./robots.ts";
 
-process.stdout.write(run(readFileSync(0, "utf8")));
+try {
+  process.stdout.write(run(readFileSync(0, "utf8")));
+} catch (error) {
+  // Bad input gets a clean list of problems. Anything else is a bug, so let it crash loudly.
+  if (!(error instanceof InputError)) throw error;
+
+  process.stderr.write(`${error.message}\n`);
+  process.exitCode = 1;
+}
