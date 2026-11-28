@@ -1,8 +1,5 @@
 import { spawnSync } from "node:child_process";
 import { expect, test } from "vitest";
-import { oneAfterAnother } from "./core/simulation.ts";
-import { readInput } from "./input/read-input.ts";
-import { drawMaps } from "./output/maps.ts";
 import { InputError, run } from "./run.ts";
 
 test("cli exits 0 for a grid with no robots", () => {
@@ -59,7 +56,7 @@ function errorsFor(input: string): string[] {
   try {
     run(input);
   } catch (error) {
-    if (error instanceof InputError) return error.errors;
+    if (error instanceof InputError) return error.message.split("\n");
     throw error;
   }
   throw new Error("expected run to reject the input");
@@ -183,7 +180,6 @@ test("cli --visual writes a map per robot to stderr and leaves stdout as the spe
 
   expect(result.status).toBe(0);
   expect(result.stdout).toBe(SAMPLE_OUTPUT);
-  const scenario = readInput(SAMPLE_INPUT);
-  const maps = drawMaps(oneAfterAnother(scenario), scenario.mars);
-  expect(result.stderr).toBe(`${maps.join("\n")}\n`);
+  // What each map shows is covered in output/maps.test.ts. Here: one map per robot, on stderr.
+  expect(result.stderr.match(/^Robot \d/gm)).toHaveLength(3);
 });

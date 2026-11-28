@@ -2,20 +2,14 @@ import { readGrid, readInstructions, readRobot } from "./line-readers.ts";
 import type { Scenario } from "../core/simulation.ts";
 import type { Journey } from "../core/types.ts";
 
-// Thrown when the input breaks the spec. Holds every problem found, not just the first (D14).
-export class InputError extends Error {
-  errors: string[];
-
-  constructor(errors: string[]) {
-    super(errors.join("\n"));
-    this.errors = errors;
-  }
-}
+// Thrown when the input breaks the spec. Its message lists every problem found, one per line,
+// not just the first (D14).
+export class InputError extends Error {}
 
 // Reads and checks the whole input, line by line, and throws InputError listing every problem.
 // The core only ever sees the Scenario this returns, never the text (D20).
 export function readInput(input: string): Scenario {
-  if (input.trim() === "") throw new InputError(["line 1: input is empty"]);
+  if (input.trim() === "") throw new InputError("line 1: input is empty");
 
   // The final "\n" ends the last line; it doesn't start a new, empty one.
   // Trimming each line drops stray spaces and the "\r" of Windows line endings (D17).
@@ -56,6 +50,6 @@ export function readInput(input: string): Scenario {
     }
   }
 
-  if (problems.length > 0 || !grid.value) throw new InputError(problems);
+  if (problems.length > 0 || !grid.value) throw new InputError(problems.join("\n"));
   return { mars: grid.value, journeys };
 }
