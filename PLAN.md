@@ -60,6 +60,12 @@ Accept tabs and repeated spaces, strip `\r`, ignore blank lines at the end of th
 
 **Done when:** the sample written with `\r\n` line endings, tabs, repeated spaces and extra blank lines at the end gives the same output as the clean sample.
 
+## S9: Standalone tests for `Mars` and the command table
+
+Test the two pieces where a direct test says more than a whole input can: `Mars` (grid edges, scent tied to a point) and `commands` (every letter from every orientation, and adding a new command, D8). `run()` stays the main test layer.
+
+**Done when:** `mars.test.ts` and `commands.test.ts` sit next to their code. One test adds a made-up command and shows the input checks then accept its letter. Each new test is shown to fail when the code it covers is broken on purpose.
+
 ## Not in this plan
 
 Collisions (F1), an audit log or step trace (F2) and direction-based scent (F3) are all waiting on a later discussion.
