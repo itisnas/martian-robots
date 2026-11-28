@@ -22,3 +22,11 @@ test("R turns the robot right on the spot", () => {
 test("four right turns bring the robot back to where it faced", () => {
   expect(run("5 3\n1 1 E\nRRRR\n")).toBe("1 1 E\n");
 });
+
+test("F moves north to y+1", () => {
+  expect(run("5 3\n1 1 N\nF\n")).toBe("1 2 N\n");
+});
+
+test("sample robot 1 moves round a square back to its start", () => {
+  expect(run("5 3\n1 1 E\nRFRFRFRF\n")).toBe("1 1 E\n");
+});
