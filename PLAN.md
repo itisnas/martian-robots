@@ -1,0 +1,64 @@
+# Plan: vertical slices
+
+Each slice works end to end, from stdin to stdout, and finishes with a passing test. We build test-first, one slice at a time. Code references like D6 point to entries in [DECISIONS.md](DECISIONS.md). "Done when" says what must be true before moving on.
+
+## S0: Walking skeleton
+
+Set up pnpm, `package.json` (with `engines` set to Node 22+), `tsconfig.json` (D2), vitest, oxlint and prettier (D5). Add the scripts `test`, `typecheck`, `lint`, `format` and `format:check`. `run()` returns `""` and `cli.ts` passes stdin through it.
+
+**Done when:** `pnpm test`, `typecheck`, `lint` and `format:check` all pass, and `echo "5 3" | node src/cli.ts` exits 0.
+
+## S1: One robot with no moves
+
+Read the grid line and one robot. The robot has an empty instruction line, so it prints where it started.
+
+**Done when:** the input `5 3 / 1 1 E / (empty)` gives `1 1 E`.
+
+## S2: Turning
+
+Add `L` and `R` to the command table (D8).
+
+**Done when:** `1 1 E` with `RRRR` gives `1 1 E`, and with `L` gives `1 1 N`.
+
+## S3: Moving forward on the grid
+
+Add `F`. North is y+1.
+
+**Done when:** `1 1 E` with `RFRFRFRF` gives `1 1 E` (sample robot 1).
+
+## S4: Several robots
+
+Read pairs of lines until the input runs out and print one line per robot (D18).
+
+**Done when:** two robots give two output lines, in order.
+
+## S5: Getting lost
+
+When `F` would leave the grid, the robot stops at its last point on the grid and reports `LOST` (D11).
+
+**Done when:** `3 2 N` with `FRRFLLFFRRFLL` gives `3 3 N LOST` (sample robot 2).
+
+## S6: Scent
+
+A lost robot leaves a scent at the point it left from. Later off-grid moves from that point are ignored, in any direction (D9, D10).
+
+**Done when:**
+- the full sample gives the full sample output (this is the main test)
+- the corner case passes: robot A is lost going north from `(5,3)`, then robot B going east from `(5,3)` survives
+- a single-point grid `0 0` behaves correctly (D13)
+
+## S7: Input checks
+
+Check the whole input before running anything. Collect every error with its line number, write them to stderr, write nothing to stdout, and exit 1 (D14, D15). The parser checks letters against the command table's keys (D8).
+
+**Done when:** each invalid case in D15 has a test, input with several errors reports all of them, and the CLI exit codes are 0 or 1 as D18 says.
+
+## S8: Messy whitespace
+
+Accept tabs and repeated spaces, strip `\r`, ignore blank lines, and treat a grid line with no robots as valid with empty output (D16, D17).
+
+**Done when:** the sample written with `\r\n` line endings, extra blank lines and tabs gives the same output as the clean sample.
+
+## Not in this plan
+
+Collisions (F1), an audit log or step trace (F2) and direction-based scent (F3) are all waiting on a later discussion.
