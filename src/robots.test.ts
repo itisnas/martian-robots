@@ -30,3 +30,7 @@ test("F moves north to y+1", () => {
 test("sample robot 1 moves round a square back to its start", () => {
   expect(run("5 3\n1 1 E\nRFRFRFRF\n")).toBe("1 1 E\n");
 });
+
+test("each robot gets its own output line, in input order", () => {
+  expect(run("5 3\n1 1 E\nL\n2 2 N\nR\n")).toBe("1 1 N\n2 2 E\n");
+});

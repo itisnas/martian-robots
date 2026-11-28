@@ -3,15 +3,24 @@ type Robot = { x: number; y: number; orientation: Orientation };
 type Command = (robot: Robot) => Robot;
 
 export function run(input: string): string {
-  const [, positionLine, instructionLine] = input.split("\n"); // line 0 is the grid
-  if (!positionLine) return "";
+  const [, ...robotLines] = input.split("\n"); // line 0 is the grid
+  let output = "";
 
-  let robot = parseRobot(positionLine);
-  for (const letter of instructionLine) {
-    robot = commands[letter](robot);
+  // Each robot takes two lines: its position, then its instructions.
+  for (let i = 0; i < robotLines.length; i += 2) {
+    const positionLine = robotLines[i];
+    const instructionLine = robotLines[i + 1];
+    if (!positionLine) break; // the input's trailing newline
+
+    let robot = parseRobot(positionLine);
+    for (const letter of instructionLine) {
+      robot = commands[letter](robot);
+    }
+
+    output += `${robot.x} ${robot.y} ${robot.orientation}\n`;
   }
 
-  return `${robot.x} ${robot.y} ${robot.orientation}\n`;
+  return output;
 }
 
 function parseRobot(line: string): Robot {
