@@ -1,6 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { expect, test } from "vitest";
-import { InputError, drawMaps, run } from "./robots.ts";
+import { oneAfterAnother } from "./core/simulation.ts";
+import { readInput } from "./input/read-input.ts";
+import { drawMaps } from "./output/maps.ts";
+import { InputError, run } from "./run.ts";
 
 test("cli exits 0 for a grid with no robots", () => {
   const result = spawnSync("node", ["src/cli.ts"], { input: "5 3\n", encoding: "utf8" });
@@ -180,5 +183,7 @@ test("cli --visual writes a map per robot to stderr and leaves stdout as the spe
 
   expect(result.status).toBe(0);
   expect(result.stdout).toBe(SAMPLE_OUTPUT);
-  expect(result.stderr).toBe(`${drawMaps(SAMPLE_INPUT).join("\n")}\n`);
+  const scenario = readInput(SAMPLE_INPUT);
+  const maps = drawMaps(oneAfterAnother(scenario), scenario.mars);
+  expect(result.stderr).toBe(`${maps.join("\n")}\n`);
 });

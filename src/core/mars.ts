@@ -5,7 +5,7 @@ import type { Point } from "./types.ts";
 export class Mars {
   readonly maxX: number;
   readonly maxY: number;
-  #scents = new Map<string, Point>(); // keyed by "x y"
+  #scents = new Set<string>(); // each scent as "x y"
 
   constructor(maxX: number, maxY: number) {
     this.maxX = maxX;
@@ -21,10 +21,6 @@ export class Mars {
   }
 
   leaveScentAt({ x, y }: Point): void {
-    this.#scents.set(`${x} ${y}`, { x, y });
-  }
-
-  scentedPoints(): Point[] {
-    return [...this.#scents.values()];
+    this.#scents.add(`${x} ${y}`);
   }
 }

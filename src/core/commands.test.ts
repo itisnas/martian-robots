@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { commands } from "./commands.ts";
-import { run } from "./robots.ts";
+import { run } from "../run.ts";
 import type { Orientation } from "./types.ts";
 
 const start = { x: 2, y: 2 };

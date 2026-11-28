@@ -72,6 +72,12 @@ With `--visual`, the CLI writes a map to stderr after each robot: the grid, the 
 
 **Done when:** sample robot 3's map shows its path, its final arrow and robot 2's scent. A lost robot's heading says LOST. Grids wider than 9 keep their columns lined up. The CLI with `--visual` writes the maps to stderr and the unchanged result lines to stdout.
 
+## S11: Core separate from input and output
+
+Split the core from the edges as D20 describes, with no change in behaviour. Files move into `input/`, `core/` and `output/` (D7). `readInput` returns a `Scenario`, `takeStep` decides one instruction, `oneAfterAnother` returns the events, and the spec's output and the `--visual` maps are both built from those events. `cli.ts` runs the robots once.
+
+**Done when:** a core test runs a `Scenario` and checks its events with no input text; the spec's output and the maps are built from events; nothing in `core/` imports from outside `core/`; and every earlier test still passes.
+
 ## Not in this plan
 
-Collisions (F1), an audit log or step trace (F2) and direction-based scent (F3) are all waiting on a later discussion.
+Collisions (F1), an audit log or step trace (F2) and direction-based scent (F3) and robots moving at the same time (F4) are all waiting on a later discussion.

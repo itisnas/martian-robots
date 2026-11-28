@@ -1,6 +1,6 @@
-import { commands } from "./commands.ts";
-import { Mars } from "./mars.ts";
-import type { Orientation, Robot } from "./types.ts";
+import { commands } from "../core/commands.ts";
+import { Mars } from "../core/mars.ts";
+import type { Orientation, Robot } from "../core/types.ts";
 
 // Fields on a line can be separated by any spaces or tabs (D17).
 

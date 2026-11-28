@@ -1,6 +1,6 @@
 import { readGrid, readInstructions, readRobot } from "./line-readers.ts";
-import type { Mars } from "./mars.ts";
-import type { Robot } from "./types.ts";
+import type { Scenario } from "../core/simulation.ts";
+import type { Journey } from "../core/types.ts";
 
 // Thrown when the input breaks the spec. Holds every problem found, not just the first (D14).
 export class InputError extends Error {
@@ -12,11 +12,9 @@ export class InputError extends Error {
   }
 }
 
-type Journey = { robot: Robot; instructions: string };
-type Input = { mars: Mars; journeys: Journey[] };
-
 // Reads and checks the whole input, line by line, and throws InputError listing every problem.
-export function readInput(input: string): Input {
+// The core only ever sees the Scenario this returns, never the text (D20).
+export function readInput(input: string): Scenario {
   if (input.trim() === "") throw new InputError(["line 1: input is empty"]);
 
   // The final "\n" ends the last line; it doesn't start a new, empty one.

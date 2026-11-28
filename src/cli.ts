@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { isatty } from "node:tty";
-import { InputError, drawMaps, run } from "./robots.ts";
+import { oneAfterAnother } from "./core/simulation.ts";
+import { InputError, readInput } from "./input/read-input.ts";
+import { drawMaps } from "./output/maps.ts";
+import { describeResults } from "./output/results.ts";
 
 // Only someone typing at the keyboard needs to be told how to end the input. Piped input never sees this.
 // isatty(0) is used, not process.stdin.isTTY: touching process.stdin makes the terminal non-blocking,
@@ -19,10 +22,14 @@ if (typing) process.stderr.write(input.endsWith("\n") ? "\n" : "\n\n");
 const visual = process.argv.includes("--visual");
 
 try {
+  // Read once and run the robots once. Every output is built from the same events (D20).
+  const scenario = readInput(input);
+  const events = oneAfterAnother(scenario);
+
   // Maps go to stderr so stdout stays exactly the spec's output (D19).
   // A blank line separates the maps from each other and from the results.
-  if (visual) process.stderr.write(`${drawMaps(input).join("\n")}\n`);
-  process.stdout.write(run(input));
+  if (visual) process.stderr.write(`${drawMaps(events, scenario.mars).join("\n")}\n`);
+  process.stdout.write(describeResults(events));
 } catch (error) {
   // Bad input gets a clean list of problems. Anything else is a bug, so let it crash loudly.
   if (!(error instanceof InputError)) throw error;
