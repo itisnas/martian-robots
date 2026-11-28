@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { expect, test } from "vitest";
-import { InputError, run } from "./robots.ts";
+import { InputError, drawMaps, run } from "./robots.ts";
 
 test("cli exits 0 for a grid with no robots", () => {
   const result = spawnSync("node", ["src/cli.ts"], { input: "5 3\n", encoding: "utf8" });
@@ -170,4 +170,15 @@ test("a grid line with no robots gives empty output", () => {
 test("the sample with every kind of messy whitespace at once gives the clean output", () => {
   const messy = `${SAMPLE_INPUT.replace("5 3", "5\t3").replace("3 2 N", " 3  2 N ")}\n\n`;
   expect(run(messy.replaceAll("\n", "\r\n"))).toBe(SAMPLE_OUTPUT);
+});
+
+test("cli --visual writes a map per robot to stderr and leaves stdout as the spec output", () => {
+  const result = spawnSync("node", ["src/cli.ts", "--visual"], {
+    input: SAMPLE_INPUT,
+    encoding: "utf8",
+  });
+
+  expect(result.status).toBe(0);
+  expect(result.stdout).toBe(SAMPLE_OUTPUT);
+  expect(result.stderr).toBe(`${drawMaps(SAMPLE_INPUT).join("\n")}\n`);
 });

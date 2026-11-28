@@ -6,6 +6,8 @@
     "node": ">=22.18"
   },
   "scripts": {
+    "start": "node src/cli.ts",
+    "visual": "node src/cli.ts --visual",
     "test": "vitest run",
     "typecheck": "tsc",
     "lint": "oxlint",

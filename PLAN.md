@@ -66,6 +66,12 @@ Test the two pieces where a direct test says more than a whole input can: `Mars`
 
 **Done when:** `mars.test.ts` and `commands.test.ts` sit next to their code. One test adds a made-up command and shows the input checks then accept its letter. Each new test is shown to fail when the code it covers is broken on purpose.
 
+## S10: Visual maps with `--visual`
+
+With `--visual`, the CLI writes a map to stderr after each robot: the grid, the robot's path, where it ended and which way it faces, and the scents so far (D19). stdout is unchanged.
+
+**Done when:** sample robot 3's map shows its path, its final arrow and robot 2's scent. A lost robot's heading says LOST. Grids wider than 9 keep their columns lined up. The CLI with `--visual` writes the maps to stderr and the unchanged result lines to stdout.
+
 ## Not in this plan
 
 Collisions (F1), an audit log or step trace (F2) and direction-based scent (F3) are all waiting on a later discussion.
