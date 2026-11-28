@@ -34,3 +34,7 @@ test("sample robot 1 moves round a square back to its start", () => {
 test("each robot gets its own output line, in input order", () => {
   expect(run("5 3\n1 1 E\nL\n2 2 N\nR\n")).toBe("1 1 N\n2 2 E\n");
 });
+
+test("sample robot 2 falls off the top edge and is reported LOST at its last grid point", () => {
+  expect(run("5 3\n3 2 N\nFRRFLLFFRRFLL\n")).toBe("3 3 N LOST\n");
+});

@@ -15,6 +15,8 @@ When the spec is ambiguous or a decision is missing, stop and ask the user. Reco
 Write code a person can read once, top to bottom, and follow without jumping around.
 
 - **Name things after the domain.** Use the spec's words: `grid`, `robot`, `position`, `orientation`, `scent`, `instruction`, `lost`. Each name should say what the value is.
+- **Name every type.** Each object shape gets a `type` alias with a domain name, for example `type Step = { x: number; y: number }`. Signatures and declarations then refer to it by name, as in `stepFor: Record<Orientation, Step>`. Declare each type just above the function or constant that uses it, with one blank line between the types and the code. Only core domain types used throughout the file (`Robot`, `Orientation`, `Grid`) go at the top.
+- **Use a props object for three or more parameters.** A function with more than two parameters takes a single object instead, with a named type, for example `drive({ robot, instructions, grid }: DriveProps)`. Callers then name each argument at the call site.
 - **Group lines into steps.** Split each function into small groups of lines that each do one step of its logic: parse, then act, then report. Put one blank line between groups. Each group reads as one thought.
 - **Put things in reading order.** Callers come before the functions they call. Inputs are handled before they're used. The main flow comes first and the edge cases after it.
 - **Prefer plain code to clever code.** Use a named variable for anything a reader would otherwise have to work out in their head. Where the reason for a line isn't obvious, add a one-line comment saying why.
