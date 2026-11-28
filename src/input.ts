@@ -17,10 +17,15 @@ type Input = { mars: Mars; journeys: Journey[] };
 
 // Reads and checks the whole input, line by line, and throws InputError listing every problem.
 export function readInput(input: string): Input {
-  if (input === "") throw new InputError(["line 1: input is empty"]);
+  if (input.trim() === "") throw new InputError(["line 1: input is empty"]);
 
   // The final "\n" ends the last line; it doesn't start a new, empty one.
-  const lines = input.replace(/\n$/, "").split("\n");
+  // Trimming each line drops stray spaces and the "\r" of Windows line endings (D17).
+  const lines = input
+    .replace(/\n$/, "")
+    .split("\n")
+    .map((line) => line.trim());
+
   const problems: string[] = [];
   const recordProblems = (lineIndex: number, lineProblems: string[]) => {
     for (const problem of lineProblems) problems.push(`line ${lineIndex + 1}: ${problem}`);
@@ -32,6 +37,11 @@ export function readInput(input: string): Input {
   // Each robot takes two lines: its position, then its instructions.
   const journeys: Journey[] = [];
   for (let i = 1; i < lines.length; i += 2) {
+    // Blank lines after the last robot are ignored (D17).
+    // Anywhere else, a blank line is read as an empty instruction line (D16).
+    const onlyBlankLinesLeft = lines.slice(i).every((line) => line === "");
+    if (onlyBlankLinesLeft) break;
+
     const robot = readRobot(lines[i], grid.value);
     recordProblems(i, robot.problems);
 

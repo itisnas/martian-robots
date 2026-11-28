@@ -56,9 +56,9 @@ Check the whole input before running anything. Collect every error with its line
 
 ## S8: Messy whitespace
 
-Accept tabs and repeated spaces, strip `\r`, ignore blank lines, and treat a grid line with no robots as valid with empty output (D16, D17).
+Accept tabs and repeated spaces, strip `\r`, ignore blank lines at the end of the input, and treat a grid line with no robots as valid with empty output (D16, D17).
 
-**Done when:** the sample written with `\r\n` line endings, extra blank lines and tabs gives the same output as the clean sample.
+**Done when:** the sample written with `\r\n` line endings, tabs, repeated spaces and extra blank lines at the end gives the same output as the clean sample.
 
 ## Not in this plan
 

@@ -2,11 +2,13 @@ import { commands } from "./commands.ts";
 import { Mars } from "./mars.ts";
 import type { Orientation, Robot } from "./types.ts";
 
+// Fields on a line can be separated by any spaces or tabs (D17).
+
 // What reading one line gives: its value, or the problems that stopped it being read.
 type Read<T> = { value?: T; problems: string[] };
 
 export function readGrid(line: string): Read<Mars> {
-  const parts = line.split(" ");
+  const parts = line.split(/\s+/);
   if (parts.length !== 2) return { problems: ['grid must be two coordinates, like "5 3"'] };
 
   const problems = parts.flatMap(coordinateProblems);
@@ -18,7 +20,7 @@ export function readGrid(line: string): Read<Mars> {
 
 // The off-grid check needs a valid grid, so it is skipped when the grid line was bad.
 export function readRobot(line: string, mars: Mars | undefined): Read<Robot> {
-  const parts = line.split(" ");
+  const parts = line.split(/\s+/);
   if (parts.length !== 3) return { problems: ['position must be "x y orientation", like "1 1 E"'] };
 
   const [x, y, orientation] = parts;

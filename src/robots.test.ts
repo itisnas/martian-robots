@@ -136,3 +136,38 @@ test("cli prints only the errors to stderr, nothing to stdout, and exits 1 on ba
     'line 2: orientation "Q" must be one of N, E, S, W\nline 3: unknown instruction "X"\n',
   );
 });
+
+const SAMPLE_INPUT = "5 3\n1 1 E\nRFRFRFRF\n3 2 N\nFRRFLLFFRRFLL\n0 3 W\nLLFFFLFLFL\n";
+const SAMPLE_OUTPUT = "1 1 E\n3 3 N LOST\n2 3 S\n";
+
+test("Windows line endings (\\r\\n) give the same output as the clean sample", () => {
+  expect(run(SAMPLE_INPUT.replaceAll("\n", "\r\n"))).toBe(SAMPLE_OUTPUT);
+});
+
+test("tabs, repeated spaces and spaces at either end of a line are accepted", () => {
+  const messy = SAMPLE_INPUT.replace("5 3", " 5\t 3 ")
+    .replace("1 1 E", "1  1\tE")
+    .replace("RFRFRFRF", "RFRFRFRF  ");
+  expect(run(messy)).toBe(SAMPLE_OUTPUT);
+});
+
+test("blank lines at the end of the input are ignored", () => {
+  expect(run(`${SAMPLE_INPUT}\n\n  \n`)).toBe(SAMPLE_OUTPUT);
+});
+
+test("a blank line in the instruction position is still that robot's empty instruction line", () => {
+  expect(run("5 3\n1 1 E\n\n2 2 N\nL\n")).toBe("1 1 E\n2 2 W\n");
+});
+
+test("input that is only blank lines counts as empty", () => {
+  expect(errorsFor("\n \n")).toEqual(["line 1: input is empty"]);
+});
+
+test("a grid line with no robots gives empty output", () => {
+  expect(run("5 3\n")).toBe("");
+});
+
+test("the sample with every kind of messy whitespace at once gives the clean output", () => {
+  const messy = `${SAMPLE_INPUT.replace("5 3", "5\t3").replace("3 2 N", " 3  2 N ")}\n\n`;
+  expect(run(messy.replaceAll("\n", "\r\n"))).toBe(SAMPLE_OUTPUT);
+});
