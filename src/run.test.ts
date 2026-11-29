@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { InputError, run } from "./run.ts";
 
@@ -218,5 +219,20 @@ describe("the command line", () => {
     expect(result.status).toBe(1);
     expect(result.stdout).toBe("");
     expect(result.stderr).toBe('unknown option "--bogus"; the only option is --visual\n');
+  });
+});
+
+// Each examples/<name>.txt has a hand-worked examples/<name>.expected.txt: the stdout for valid input,
+// or the stderr errors for invalid input. This keeps the examples in the README honest.
+describe("the examples/ folder", () => {
+  const examples = readdirSync("examples").filter((file) => !file.endsWith(".expected.txt"));
+
+  test.each(examples)("%s gives its expected output", (file) => {
+    const input = readFileSync(`examples/${file}`, "utf8");
+    const expected = readFileSync(`examples/${file.replace(".txt", ".expected.txt")}`, "utf8");
+
+    const result = runCli(input);
+    const output = result.status === 0 ? result.stdout : result.stderr;
+    expect(output).toBe(expected);
   });
 });

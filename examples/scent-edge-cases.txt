@@ -1,0 +1,17 @@
+5 3
+5 3 N
+F
+5 3 E
+FRF
+5 3 S
+LF
+0 0 W
+FLLFFF
+0 0 S
+FRFF
+2 3 N
+RFFFFRFFFF
+1 1 E
+
+5 0 E
+FLF

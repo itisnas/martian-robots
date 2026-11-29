@@ -1,0 +1,8 @@
+5 3 N LOST
+5 2 S
+5 3 E
+0 0 W LOST
+0 0 W
+5 0 S LOST
+1 1 E
+5 1 N

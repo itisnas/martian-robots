@@ -1,0 +1,7 @@
+line 2: orientation "Q" must be one of N, E, S, W
+line 3: unknown instruction "X"
+line 4: blank line where a robot's position should be
+line 5: coordinate "51" must be a whole number from 0 to 50
+line 8: instructions are 100 characters long; the limit is 99
+line 9: robot starts off the grid at 6 1
+line 11: robot has no instruction line
