@@ -5,7 +5,7 @@ import type { Point } from "./types.ts";
 export class Mars {
   readonly maxX: number;
   readonly maxY: number;
-  #scents = new Set<string>(); // each scent as "x y"
+  #scents = new Set<string>(); // each scent keyed by keyOf
 
   constructor(maxX: number, maxY: number) {
     this.maxX = maxX;
@@ -16,11 +16,16 @@ export class Mars {
     return x >= 0 && y >= 0 && x <= this.maxX && y <= this.maxY;
   }
 
-  hasScentAt({ x, y }: Point): boolean {
-    return this.#scents.has(`${x} ${y}`);
+  hasScentAt(point: Point): boolean {
+    return this.#scents.has(keyOf(point));
   }
 
-  leaveScentAt({ x, y }: Point): void {
-    this.#scents.add(`${x} ${y}`);
+  leaveScentAt(point: Point): void {
+    this.#scents.add(keyOf(point));
   }
+}
+
+// A Set compares objects by identity, so each point is stored as its "x y" text.
+function keyOf({ x, y }: Point): string {
+  return `${x} ${y}`;
 }

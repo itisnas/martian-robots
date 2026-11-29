@@ -56,7 +56,7 @@ Without the terminal handling and error handling, `cli.ts` does this:
 const scenario = readInput(input); // input/: text → Scenario
 const events = oneAfterAnother(scenario); // core/: Scenario → Event[]
 
-if (visual) process.stderr.write(drawMaps(events, scenario.mars)); // output/
+if (visual) process.stderr.write(drawMaps(events, scenario.mars).join("\n")); // output/
 process.stdout.write(describeResults(events)); // output/
 ```
 

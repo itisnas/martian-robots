@@ -1,6 +1,6 @@
 import type { Mars } from "../core/mars.ts";
 import type { Event, Orientation, Point } from "../core/types.ts";
-import { describePosition } from "./results.ts";
+import { describeEnd, describePosition } from "./results.ts";
 
 const ARROWS: Record<Orientation, string> = { N: "▲", E: "▶", S: "▼", W: "◀" };
 const LEGEND = "▲ robot  o path  ✕ scent";
@@ -23,7 +23,8 @@ type DrawMapProps = { robotNumber: number; eventsSoFar: Event[]; mars: Mars };
 function drawMap({ robotNumber, eventsSoFar, mars }: DrawMapProps): string {
   const ownEvents = eventsSoFar.filter((event) => event.robotNumber === robotNumber);
   const start = ownEvents[0].robot;
-  const { kind, robot } = ownEvents.at(-1)!;
+  const lastEvent = ownEvents.at(-1)!;
+  const { robot } = lastEvent;
   const path = ownEvents
     .filter((event) => event.kind === "started" || event.kind === "moved")
     .map((event) => event.robot);
@@ -33,13 +34,13 @@ function drawMap({ robotNumber, eventsSoFar, mars }: DrawMapProps): string {
   const cellWidth = String(mars.maxX).length;
   const labelWidth = String(mars.maxY).length;
 
-  const isAt = (points: Point[], x: number, y: number) =>
+  const isAt = (points: Point[], { x, y }: Point) =>
     points.some((point) => point.x === x && point.y === y);
 
-  const cellAt = (x: number, y: number): string => {
-    if (robot.x === x && robot.y === y) return ARROWS[robot.orientation];
-    if (isAt(scents, x, y)) return "✕";
-    if (isAt(path, x, y)) return "o";
+  const cellAt = (cell: Point): string => {
+    if (isAt([robot], cell)) return ARROWS[robot.orientation];
+    if (isAt(scents, cell)) return "✕";
+    if (isAt(path, cell)) return "o";
     return "·";
   };
 
@@ -47,16 +48,15 @@ function drawMap({ robotNumber, eventsSoFar, mars }: DrawMapProps): string {
   const rows = range(mars.maxY)
     .reverse()
     .map((y) => {
-      const cells = xs.map((x) => cellAt(x, y).padStart(cellWidth));
+      const cells = xs.map((x) => cellAt({ x, y }).padStart(cellWidth));
       return `${String(y).padStart(labelWidth)} │ ${cells.join(" ")}`;
     });
 
   const rowWidth = xs.length * (cellWidth + 1) - 1;
   const margin = " ".repeat(labelWidth);
-  const lostMarker = kind === "lost" ? " LOST" : "";
 
   return [
-    `Robot ${robotNumber}: ${describePosition(start)} → ${describePosition(robot)}${lostMarker}`,
+    `Robot ${robotNumber}: ${describePosition(start)} → ${describeEnd(lastEvent)}`,
     ...rows,
     `${margin} └${"─".repeat(rowWidth + 1)}`,
     `${margin}   ${xs.map((x) => String(x).padStart(cellWidth)).join(" ")}`,

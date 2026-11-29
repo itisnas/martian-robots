@@ -78,6 +78,12 @@ Split the core from the edges as D20 describes, with no change in behaviour. Fil
 
 **Done when:** a core test runs a `Scenario` and checks its events with no input text; the spec's output and the maps are built from events; nothing in `core/` imports from outside `core/`; and every earlier test still passes.
 
+## S12: Fixes from the whole-repo review
+
+Reject unknown command-line options (D21). Give a blank line in the position slot its own error and carry on reading after it (D22). Tidy the code the standards review flagged, with no other change in behaviour.
+
+**Done when:** `--bogus` exits 1 with the D21 message and nothing on stdout; `5 3⏎⏎1 1 E⏎L` reports only `line 2: blank line where a robot's position should be`; and every earlier test still passes.
+
 ## Not in this plan
 
 Collisions (F1), an audit log or step trace (F2) and direction-based scent (F3) and robots moving at the same time (F4) are all waiting on a later discussion.

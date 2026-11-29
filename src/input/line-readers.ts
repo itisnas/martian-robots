@@ -1,5 +1,6 @@
 import { commands } from "../core/commands.ts";
 import { Mars } from "../core/mars.ts";
+import { ORIENTATIONS } from "../core/types.ts";
 import type { Orientation, Robot } from "../core/types.ts";
 
 // Fields on a line can be separated by any spaces or tabs (D17).
@@ -39,10 +40,8 @@ export function readRobot(line: string, mars: Mars | undefined): Read<Robot> {
   return { value: robot, problems: [] };
 }
 
-const ORIENTATIONS: string[] = ["N", "E", "S", "W"];
-
 function isOrientation(value: string): value is Orientation {
-  return ORIENTATIONS.includes(value);
+  return ORIENTATIONS.some((orientation) => orientation === value);
 }
 
 const MAX_INSTRUCTIONS = 99; // the spec says "less than 100 characters"

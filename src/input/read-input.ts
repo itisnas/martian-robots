@@ -28,11 +28,19 @@ export function readInput(input: string): Scenario {
 
   // Each robot takes two lines: its position, then its instructions.
   const journeys: Journey[] = [];
-  for (let i = 1; i < lines.length; i += 2) {
+  let i = 1;
+  while (i < lines.length) {
     // Blank lines after the last robot are ignored (D17).
-    // Anywhere else, a blank line is read as an empty instruction line (D16).
     const onlyBlankLinesLeft = lines.slice(i).every((line) => line === "");
     if (onlyBlankLinesLeft) break;
+
+    // A blank position line is reported on its own, and reading picks up again on the next line,
+    // so later robots don't get misleading errors (D22). A blank instruction line is valid (D16).
+    if (lines[i] === "") {
+      recordProblems(i, ["blank line where a robot's position should be"]);
+      i += 1;
+      continue;
+    }
 
     const robot = readRobot(lines[i], grid.value);
     recordProblems(i, robot.problems);
@@ -48,6 +56,8 @@ export function readInput(input: string): Scenario {
     if (robot.value && instructions.value !== undefined) {
       journeys.push({ robot: robot.value, instructions: instructions.value });
     }
+
+    i += 2;
   }
 
   if (problems.length > 0 || !grid.value) throw new InputError(problems.join("\n"));

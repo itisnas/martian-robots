@@ -1,6 +1,8 @@
 // The words of the problem. Every folder uses these: input builds them, core runs them, output describes them.
 
-export type Orientation = "N" | "E" | "S" | "W";
+// The type is read from the list, so input checks and types can't drift apart.
+export const ORIENTATIONS = ["N", "E", "S", "W"] as const;
+export type Orientation = (typeof ORIENTATIONS)[number];
 export type Point = { x: number; y: number };
 export type Robot = Point & { orientation: Orientation };
 

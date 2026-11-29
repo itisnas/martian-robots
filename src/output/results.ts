@@ -6,12 +6,13 @@ export function describeResults(events: Event[]): string {
   const lastEventOf = new Map<number, Event>();
   for (const event of events) lastEventOf.set(event.robotNumber, event);
 
-  return [...lastEventOf.values()]
-    .map(({ kind, robot }) => {
-      const lostMarker = kind === "lost" ? " LOST" : "";
-      return `${describePosition(robot)}${lostMarker}\n`;
-    })
-    .join("");
+  return [...lastEventOf.values()].map((event) => `${describeEnd(event)}\n`).join("");
+}
+
+// Where a robot's last event left it, as the spec writes it, e.g. "3 3 N LOST".
+export function describeEnd({ kind, robot }: Event): string {
+  const lostMarker = kind === "lost" ? " LOST" : "";
+  return `${describePosition(robot)}${lostMarker}`;
 }
 
 // A robot's position as the spec writes it, e.g. "1 1 E".

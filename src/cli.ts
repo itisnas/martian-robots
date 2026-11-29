@@ -5,7 +5,16 @@ import { InputError, readInput } from "./input/read-input.ts";
 import { drawMaps } from "./output/maps.ts";
 import { describeResults } from "./output/results.ts";
 
-// Only someone typing at the keyboard needs to be told how to end the input. Piped input never sees this.
+// Check the options before reading anything, so a typo is reported straight away (D21).
+const options = process.argv.slice(2);
+const unknownOption = options.find((option) => option !== "--visual");
+if (unknownOption) {
+  process.stderr.write(`unknown option "${unknownOption}"; the only option is --visual\n`);
+  process.exit(1);
+}
+const visual = options.includes("--visual");
+
+// Only someone typing at the keyboard needs to be told how to end the input (D23). Piped input never sees this.
 // isatty(0) is used, not process.stdin.isTTY: touching process.stdin makes the terminal non-blocking,
 // and readFileSync(0) then fails with EAGAIN instead of waiting for the input.
 const typing = isatty(0);
@@ -19,7 +28,6 @@ const input = readFileSync(0, "utf8");
 // Pressing Ctrl-D mid-line leaves the cursor at the end of the typed text, so start a fresh line.
 // Then add a blank line so the typed input and the output don't run together.
 if (typing) process.stderr.write(input.endsWith("\n") ? "\n" : "\n\n");
-const visual = process.argv.includes("--visual");
 
 try {
   // Read once and run the robots once. Every output is built from the same events (D20).
